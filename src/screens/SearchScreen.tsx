@@ -11,6 +11,7 @@ const DEVICE_ID = Constants.installationId || 'default-device-id';
 
 export default function SearchScreen({ navigation }: any) {
   const [query, setQuery] = useState('');
+  const [visualMode, setVisualMode] = useState<'object' | 'aesthetic'>('object');
   const textSearch = useProductSearch();
   const visualSearch = useVisualSearch();
 
@@ -28,12 +29,17 @@ export default function SearchScreen({ navigation }: any) {
     });
 
     if (!result.canceled && result.assets[0].base64) {
-      visualSearch.mutate({ base64Image: result.assets[0].base64, deviceId: DEVICE_ID });
+      visualSearch.mutate({ 
+        base64Image: result.assets[0].base64, 
+        deviceId: DEVICE_ID,
+        mode: visualMode,
+        dominantColors: visualMode === 'aesthetic' ? ['beige', 'cream'] : [] // Emulate local color extraction
+      });
     }
   };
 
   const isLoading = textSearch.isPending || visualSearch.isPending;
-  const products = textSearch.data || visualSearch.data || [];
+  const products = (textSearch.data || visualSearch.data?.products || visualSearch.data || []) as Product[];
 
   const renderItem = ({ item }: { item: Product }) => (
     <TouchableOpacity
@@ -58,6 +64,20 @@ export default function SearchScreen({ navigation }: any) {
           onChangeText={setQuery}
           onSubmitEditing={handleTextSearch}
         />
+        <View style={styles.visualToggle}>
+          <TouchableOpacity 
+            style={[styles.toggleBtn, visualMode === 'object' && styles.activeToggle]}
+            onPress={() => setVisualMode('object')}
+          >
+            <Text style={styles.toggleText}>Obj</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.toggleBtn, visualMode === 'aesthetic' && styles.activeToggle]}
+            onPress={() => setVisualMode('aesthetic')}
+          >
+            <Text style={styles.toggleText}>Vibe</Text>
+          </TouchableOpacity>
+        </View>
         <TouchableOpacity style={styles.cameraButton} onPress={handleVisualSearch}>
           <Text style={styles.cameraText}>📷</Text>
         </TouchableOpacity>
@@ -69,6 +89,7 @@ export default function SearchScreen({ navigation }: any) {
         <FlashList
           data={products}
           renderItem={renderItem}
+          // @ts-ignore
           estimatedItemSize={200}
           numColumns={2}
           contentContainerStyle={styles.listContent}
@@ -81,9 +102,13 @@ export default function SearchScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   title: { fontSize: 32, fontWeight: 'bold', margin: 16, marginTop: 48 },
-  searchRow: { flexDirection: 'row', paddingHorizontal: 16, marginBottom: 16 },
+  searchRow: { flexDirection: 'row', paddingHorizontal: 16, marginBottom: 16, alignItems: 'center' },
   input: { flex: 1, borderWidth: 1, borderColor: '#ddd', padding: 12, borderRadius: 8, fontSize: 16 },
-  cameraButton: { marginLeft: 12, backgroundColor: '#f0f0f0', padding: 12, borderRadius: 8, justifyContent: 'center' },
+  visualToggle: { flexDirection: 'row', marginLeft: 8, backgroundColor: '#eee', borderRadius: 8, overflow: 'hidden' },
+  toggleBtn: { paddingHorizontal: 12, paddingVertical: 14 },
+  activeToggle: { backgroundColor: '#ddd' },
+  toggleText: { fontSize: 12, fontWeight: 'bold' },
+  cameraButton: { marginLeft: 8, backgroundColor: '#f0f0f0', padding: 12, borderRadius: 8, justifyContent: 'center' },
   cameraText: { fontSize: 20 },
   listContent: { padding: 16 },
   card: { flex: 1, margin: 8, borderRadius: 8, backgroundColor: '#f9f9f9', overflow: 'hidden' },

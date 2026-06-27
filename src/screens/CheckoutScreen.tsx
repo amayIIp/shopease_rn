@@ -27,7 +27,7 @@ export default function CheckoutScreen({ navigation }: any) {
         image: 'https://i.imgur.com/3g7nmJC.png',
         currency: 'INR',
         key: ENV.RAZORPAY_KEY_ID,
-        amount: Math.round(subtotal * 100).toString(),
+        amount: Math.round(subtotal * 100) as unknown as number,
         name: 'ShopEase',
         order_id: rzpOrder.id,
         prefill: {

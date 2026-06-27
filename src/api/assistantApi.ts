@@ -6,9 +6,9 @@ const apiClient = axios.create({
   baseURL: ENV.API_BASE_URL,
 });
 
-export const sendChatMessage = async (messages: AssistantMessage[]) => {
+export const sendChatMessage = async (messages: AssistantMessage[], system: string) => {
   const { data } = await apiClient.post('/chat', {
-    system: 'You are a helpful shopping assistant.',
+    system,
     messages,
     max_tokens: 800,
   });

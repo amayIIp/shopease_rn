@@ -40,6 +40,7 @@ export default function HomeScreen({ navigation }: any) {
       <FlashList
         data={products}
         renderItem={renderItem}
+        // @ts-ignore
         estimatedItemSize={200}
         numColumns={2}
         contentContainerStyle={styles.listContent}

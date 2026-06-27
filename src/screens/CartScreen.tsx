@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
 import { useCart } from '../hooks/useCart';
 import { useCartStore } from '../store/cartStore';
+import { useCartCoach, useOccasionDetect } from '../hooks/useCartIntelligence';
 
 export default function CartScreen({ navigation }: any) {
   const { cartQuery, removeMutation } = useCart();
@@ -9,6 +10,9 @@ export default function CartScreen({ navigation }: any) {
   const items = useCartStore((state) => state.items);
 
   const { subtotal } = getTotals();
+
+  const { data: coachData } = useCartCoach();
+  const { data: occasionData } = useOccasionDetect();
 
   if (cartQuery.isLoading) {
     return <View style={styles.center}><ActivityIndicator size="large" /></View>;
@@ -37,6 +41,13 @@ export default function CartScreen({ navigation }: any) {
         <Text style={styles.empty}>Cart is empty</Text>
       ) : (
         <>
+          {(coachData || occasionData) && (
+            <View style={styles.aiPanel}>
+              <Text style={styles.aiTitle}>✨ Cart Coach Insights</Text>
+              {coachData && <Text style={styles.aiText}>Score: {coachData.score}/10 - {coachData.insights}</Text>}
+              {occasionData && <Text style={styles.aiText}>Likely Occasion: {occasionData.occasion}</Text>}
+            </View>
+          )}
           <FlatList
             data={items}
             renderItem={renderItem}
@@ -63,7 +74,10 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   title: { fontSize: 32, fontWeight: 'bold', margin: 16, marginTop: 48 },
   empty: { fontSize: 18, margin: 16, color: '#666' },
-  list: { padding: 16 },
+  aiPanel: { backgroundColor: '#f0f4ff', padding: 16, marginHorizontal: 16, marginBottom: 16, borderRadius: 8, borderWidth: 1, borderColor: '#d0dfff' },
+  aiTitle: { fontSize: 16, fontWeight: 'bold', color: '#1a365d', marginBottom: 8 },
+  aiText: { fontSize: 14, color: '#2a4365', marginBottom: 4 },
+  list: { padding: 16, paddingTop: 0 },
   cartItem: { flexDirection: 'row', marginBottom: 16, alignItems: 'center', backgroundColor: '#f9f9f9', padding: 12, borderRadius: 8 },
   image: { width: 60, height: 60, borderRadius: 4, marginRight: 12 },
   itemDetails: { flex: 1 },

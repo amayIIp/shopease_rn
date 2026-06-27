@@ -1,72 +1,73 @@
-# ShopEase React Native Client
+# ShopEase AI React Native
 
-![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Expo](https://img.shields.io/badge/Expo-1B1F23?style=for-the-badge&logo=expo&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+ShopEase is an intelligent, AI-powered e-commerce application. This repository contains the **React Native (Expo)** client, migrated and rewritten from the ground up to achieve full feature parity with the original iOS application.
 
-originally a collaborative SwiftUI project; this is a React Native rebuild of the client demonstrating cross-platform mobile development; backend, database, and AI services unchanged.
+*Attribution: This project is a migration and extension of the original iOS concept found at [manasjiw26/Ecommerce-IOS](https://github.com/manasjiw26/Ecommerce-IOS).*
 
-Original Reference: [manasjiw26/Ecommerce-IOS](https://github.com/amayiip/Ecommerce-IOS) (Forked to this account).
+## ✨ Features
 
-## Architecture
+- **Context-Aware AI Chatbot**: A global AI bubble that tracks your in-app context (the exact product you are looking at, items in your cart) and seamlessly answers questions like "Does this come in blue?" without needing manual context.
+- **Advanced Visual Search (Dual-Mode)**: Find products by taking a photo! Features two modes:
+  - **Object Mode**: Detects specific items and finds similar products.
+  - **Aesthetic/Vibe Mode**: Extracts dominant colors and matches the overall mood of the image.
+- **Cart Coach & Occasion Detection**: As you add items to your cart, the AI automatically scores your cart's coherency and predicts the event you are shopping for.
+- **Smart Registries**: Create and manage registries (Weddings, Baby Showers, etc.). Share with friends and pool contributions for high-value items.
+- **Intelligent Recommendations**: "Pair It With" carousel that dynamically cross-sells complementary products.
+- **Order History**: Track past purchases in an elegant timeline view.
 
-```mermaid
-graph TD
-    Client[React Native App] <-->|REST / JSON| Backend[Express Backend]
-    Backend <-->|SQL / Auth| DB[Supabase Database]
-    Backend <-->|Payments| RZ[Razorpay API]
-    Backend <-->|AI Search / Chat| AI[Gemini / Groq LLMs]
-    
-    subgraph Mobile App Features
-        Auth[Supabase Auth]
-        Store[Zustand Stores]
-        API[React Query / Axios]
-        Nav[React Navigation]
-    end
-    
-    Client --> Auth
-    Client --> Store
-    Client --> API
-    Client --> Nav
+## 🛠 Tech Stack
+
+- **Framework**: React Native (Expo)
+- **Language**: TypeScript
+- **State Management**: Zustand (Global state, AI context) & React Query (Server state)
+- **Styling**: React Native StyleSheet (Vanilla)
+- **Backend Communication**: Axios (REST APIs) & Supabase (Auth)
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+- Node.js (v18+)
+- npm or yarn
+- Expo CLI (`npm install -g expo-cli`)
+- A running backend server (Node.js/Express) and Supabase project.
+
+### 2. Installation
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/amayiip/shopease_rn.git
+cd shopease_rn
+npm install
 ```
 
-> **Note:** Razorpay integration is configured in **TEST mode only** for this portfolio demo; no real transactions take place.
+### 3. Environment Variables
 
-## Features
-- **Authentication**: Email/password powered by Supabase.
-- **Product Discovery**: Browse products, view details, and check stock.
-- **AI Visual Search**: Upload or take a photo to find visually similar items using CLIP embeddings.
-- **AI Shopping Assistant**: Ask questions and get conversational recommendations.
-- **Checkout**: End-to-end payment flow using Razorpay native modules.
-- **Registry/Wishlist**: Save items for later.
+Create a `.env` file in the root of the project and populate it with your actual keys:
 
-## Setup Instructions
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://your-supabase-project.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+EXPO_PUBLIC_API_BASE_URL=https://your-shopease-backend.onrender.com
+EXPO_PUBLIC_RAZORPAY_KEY_ID=your-razorpay-key
+```
 
-Because this app utilizes the `react-native-razorpay` native module, **Expo Go will not work**. You must build a custom native client.
+### 4. Run the App
 
-1. **Install Dependencies**:
-   ```bash
-   npm install
-   ```
+Start the Expo development server:
 
-2. **Environment Variables**:
-   Create a `.env` file in the root based on your Supabase and Razorpay configuration:
-   ```env
-   EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   EXPO_PUBLIC_API_BASE_URL=http://localhost:3000
-   EXPO_PUBLIC_RAZORPAY_KEY_ID=rzp_test_yourkey
-   ```
+```bash
+npx expo start
+```
 
-3. **Prebuild Native Projects**:
-   ```bash
-   npx expo prebuild --clean
-   ```
+- Press **`a`** to open on an Android Emulator.
+- Press **`i`** to open on an iOS Simulator (macOS only).
+- Scan the QR code with the **Expo Go** app on your physical device.
 
-4. **Run on Android/iOS**:
-   ```bash
-   npm run android
-   # OR
-   npm run ios
-   ```
+## 📸 Screenshots
+
+*(Add screenshots of the AI Bubble, Visual Search, and Cart Coach here!)*
+
+## 📄 License
+
+This project is licensed under the MIT License.

@@ -32,3 +32,51 @@ export const useSavedItems = () => {
     removeMutation,
   };
 };
+
+import * as registryNewApi from '../api/registry';
+import { useAuthStore } from '../store/authStore';
+
+export const useUserRegistries = () => {
+  const user = useAuthStore((state: any) => state.user);
+  return useQuery({
+    queryKey: ['registries', user?.id],
+    queryFn: () => registryNewApi.getUserRegistries(user!.id),
+    enabled: !!user?.id,
+  });
+};
+
+export const useRegistryDashboard = (registryId?: string) => {
+  return useQuery({
+    queryKey: ['registryDashboard', registryId],
+    queryFn: () => registryNewApi.getRegistryDashboard(registryId!),
+    enabled: !!registryId,
+  });
+};
+
+export const useCreateRegistry = () => {
+  const queryClient = useQueryClient();
+  const user = useAuthStore((state: any) => state.user);
+  return useMutation({
+    mutationFn: registryNewApi.createRegistry,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['registries', user?.id] });
+    },
+  });
+};
+
+export const useContributeToRegistry = (registryId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { registry_item_id: string; contributor_name: string; amount: number; message: string }) =>
+      registryNewApi.contributeToRegistry(registryId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['registryDashboard', registryId] });
+    },
+  });
+};
+
+export const useSuggestRegistryCategories = () => {
+  return useMutation({
+    mutationFn: registryNewApi.suggestRegistryCategories,
+  });
+};

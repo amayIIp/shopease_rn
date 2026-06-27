@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, FlatList, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { useAssistantChat } from '../hooks/useAssistantChat';
 import { AssistantMessage } from '../types/assistantMessage';
+import { useAIPresenceStore } from '../store/useAIPresenceStore';
+import { useProduct } from '../hooks/useProducts';
 import 'react-native-get-random-values';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -10,6 +12,8 @@ export default function AssistantScreen() {
   const [input, setInput] = useState('');
   const chatMutation = useAssistantChat();
   const flatListRef = useRef<FlatList>(null);
+  const { activeContext, activeProductId } = useAIPresenceStore();
+  const { data: productContext } = useProduct(activeProductId || 0);
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -24,7 +28,12 @@ export default function AssistantScreen() {
     setMessages(newMessages);
     setInput('');
 
-    chatMutation.mutate(newMessages, {
+    let system = 'You are a helpful shopping assistant. Be concise. Under 20 words.';
+    if (activeProductId && productContext) {
+      system += ` The user is currently viewing: ${productContext.name} (Price: $${productContext.price}, Category: ${productContext.category}).`;
+    }
+
+    chatMutation.mutate({ messages: newMessages, system }, {
       onSuccess: (responseContent) => {
         const assistantMessage: AssistantMessage = {
           id: uuidv4(),

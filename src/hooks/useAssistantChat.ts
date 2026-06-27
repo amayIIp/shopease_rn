@@ -4,6 +4,6 @@ import { AssistantMessage } from '../types/assistantMessage';
 
 export const useAssistantChat = () => {
   return useMutation({
-    mutationFn: (messages: AssistantMessage[]) => sendChatMessage(messages),
+    mutationFn: ({ messages, system }: { messages: AssistantMessage[], system: string }) => sendChatMessage(messages, system),
   });
 };
